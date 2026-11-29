@@ -1,10 +1,9 @@
 """Training loop: DQN student + optional TabPFN teacher, budgeted in env steps.
 
-Per env step: g = gate(t); act (warm-up episodes random; on an epsilon step the acting paths may act, else a
-random action; on a greedy step the acting paths may act, else the student); store; every train_freq steps
-`gradient_steps` DQN updates (+ loss paths); refit check (transition schedule); adaptive check; evaluation.
-Per episode: the context sees the episode; refit check (episode schedule).
-Outputs in the run directory: config.yaml, episodes.csv, evals.csv, summary.json, model.pt.
+Per env step: act (warm-up episodes random, then the student's epsilon-greedy action; the teacher never acts);
+store; every train_freq steps `gradient_steps` DQN updates (+ teacher loss paths, weighted by the gate g); a teacher
+run every refit.every steps; adaptive-gate check; evaluation. Per episode: the context sees the episode.
+Outputs in the run directory: config.yaml, episodes.csv, evals.csv, refits.csv, summary.json, model.pt.
 """
 import csv
 import json
@@ -21,9 +20,9 @@ from .context import CONTEXTS, REFITS
 from .data import Buffer, Transitions
 from .envs import evaluate, make_env, target_return
 from .gate import GATES
-from .paths import LOSS_PATHS, PATHS
+from .paths import PATHS
 from .student import DQN
-from .teacher import LABELS, OutputCache, Teacher
+from .teacher import FQI, OutputCache, Teacher
 
 
 class Trainer:
@@ -45,17 +44,16 @@ class Trainer:
         self.buf = Buffer(sc.buffer_size, obs_dim)
         shared = dict(gamma=cfg.gamma, seed=cfg.seed, obs_dim=obs_dim, total_steps=cfg.train.total_steps)
         self.gate = build(GATES, cfg.gate, **shared)
-        self.paths = [build(PATHS, p, **shared) for p in cfg.paths]
-        self.loss_paths = [p for p in self.paths if isinstance(p, LOSS_PATHS)]
+        self.loss_paths = [build(PATHS, p, **shared) for p in cfg.paths]
         if tc.enabled:
-            self.teacher = Teacher(self.nA, tc.version, tc.n_estimators, cfg.device, cfg.seed, tc.chunk)
+            self.teacher = Teacher(self.nA, tc.n_estimators, cfg.device, cfg.seed, tc.chunk)
             self.context = build(CONTEXTS, cfg.context, **shared)
-            self.label = build(LABELS, cfg.label, **shared)
+            self.label = build({"fqi": FQI}, cfg.label, **shared)
             self.refit_rule = build(REFITS, cfg.refit, **shared)
             self.cache = OutputCache(sc.buffer_size, self.nA) if self.loss_paths else None
         else:
-            if self.paths:
-                raise ValueError("paths need a teacher (teacher.enabled: true)")
+            if self.loss_paths:
+                raise ValueError("paths need a teacher (teacher.enabled: true); plain DQN = conf/dqn.yaml")
             self.teacher = self.cache = None
             self.gate.g = 0.0
         self.n_warm = tc.warmup_episodes if tc.enabled else 0
@@ -71,16 +69,7 @@ class Trainer:
         return c.eps_start + min(1.0, self.t / max(1, c.eps_decay_steps)) * (c.eps_end - c.eps_start)
 
     def act(self, obs, explore):
-        if self.episode <= self.n_warm:
-            return int(self.rng.integers(self.nA))
-        st = SimpleNamespace(explore=explore, on=self.teacher_on(), g=self.gate.g, t=self.t, rng=self.rng,
-                             teacher_action=lambda: int(self.teacher.q(obs[None])[0].argmax()),
-                             student_action=lambda: int(self.student.q_values(obs)[0].argmax()))
-        for p in self.paths:
-            a = p.act(st)
-            if a is not None:
-                return a
-        if explore:
+        if self.episode <= self.n_warm or explore:
             return int(self.rng.integers(self.nA))
         return int(self.student.q_values(obs)[0].argmax())
 
@@ -106,9 +95,17 @@ class Trainer:
         ctx = self.context.get(self.buf)
         if len(ctx) < self.cfg.teacher.min_context:
             return
-        self.label.fit(ctx, self.teacher, self.student)
+        self.label.fit(ctx, self.teacher)
         self.last_refit_t, self.new_since_refit = self.t, 0
         self.n_refits += 1
+        stats = getattr(self.label, "stats", None)
+        if stats:
+            new = not (self.dir / "refits.csv").exists()
+            with open(self.dir / "refits.csv", "a", newline="") as f:
+                w = csv.writer(f)
+                if new:
+                    w.writerow(["step", "n_ctx", *stats])
+                w.writerow([self.t, len(ctx), *(round(v, 4) for v in stats.values())])
         if self.cache is not None:  # the teacher changed: its cached outputs are stale
             self.cache.invalidate()
             if self.teacher_on():
@@ -116,6 +113,7 @@ class Trainer:
 
     def run(self):
         cfg, tc = self.cfg, self.cfg.teacher
+        (self.dir / "refits.csv").unlink(missing_ok=True)
         ep_f, ev_f = open(self.dir / "episodes.csv", "w", newline=""), open(self.dir / "evals.csv", "w", newline="")
         ep_w, ev_w = csv.writer(ep_f), csv.writer(ev_f)
         ep_w.writerow(["episode", "step", "return", "length", "eps", "g", "refit", "raw_return"])
@@ -152,15 +150,11 @@ class Trainer:
                     r_t = evaluate(cfg.env, self.teacher.q, n, 7_000_000 + self.t, g)[0].mean()
                     self.gate.compare(r_s, r_t)
                     self.gate.update(self.t)
-                if self.teacher is not None and not self.gate.off and self.gate.g == 0 and not self.gate.never_off:
-                    self.gate.off_step = self.t
                 if self.t % cfg.train.eval_every == 0:
                     self.log_eval(ev_w, ev_f)
             if self.can_refit():
                 x = Transitions.from_lists(*traj.values())
                 self.new_since_refit += self.context.on_episode_end(x, ret, self.episode <= self.n_warm)
-                if self.refit_rule.at_episode_end(self.refit_state()):
-                    self.refit()
             ep_w.writerow([self.episode, self.t, ret, k, round(self.epsilon(), 4), round(self.gate.g, 4),
                            int(self.n_refits > refits_before), raw])
             ep_f.flush()
@@ -191,7 +185,7 @@ class Trainer:
             env=self.cfg.env.id, seed=self.cfg.seed, steps=self.t, episodes=self.episode,
             final_eval=means[-1], auc_eval=float(np.mean(means)), target=target,
             steps_to_target=next((s for s, m in self.evals if target is not None and m >= target), None),
-            teacher_version=self.cfg.teacher.version if self.teacher else None, teacher_off_step=self.gate.off_step,
+            teacher_off_step=self.gate.off_step,
             teacher_refits=self.n_refits, teacher_fits=self.teacher.n_fits if self.teacher else 0,
             wall_time_s=round(wall, 1))
         (self.dir / "summary.json").write_text(json.dumps(summary, indent=2))

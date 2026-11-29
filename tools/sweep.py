@@ -5,14 +5,15 @@ Sweep YAML:
   name: final
   seeds: 0-9
   envs: [conf/envs/icr_cartpole.yaml, ...]
-  variants:                                   # name -> {files, set, python}
-    dqn:  {files: []}
-    best_tp209: {files: [conf/best.yaml], set: {teacher.version: "2.0.9"}, python: tabpfn209}
-`python`: the conda environment whose Python runs the variant (an env next to this Python's env, e.g.
-tabpfn209 for teacher.version 2.0.9); default = this Python. Output: results/<name>/<env>/<variant>/s<seed>/
+  variants:                                   # name -> {files, set, envs, python}
+    best: {files: []}
+    dqn:  {files: [conf/dqn.yaml]}
+    cold: {envs: [acrobot], set: {label.warm_start: false}}
+`envs`: env-file stems the variant runs on (default: every env). `python`: the conda environment whose Python runs
+the variant (an env next to this Python's env); default = this Python. Output: results/<name>/<env>/<variant>/s<seed>/
 (summary.json present = done). Runs go seed-major: seed 0 of every env/variant first, then seed 1, ...
 
-  python tools/sweep.py conf/sweeps/final_a.yaml --workers 4 [--seeds 0-1] [--dry-run]
+  python tools/sweep.py conf/sweeps/final.yaml --workers 4 [--seeds 0-1] [--dry-run]
 """
 import argparse
 import os
@@ -29,10 +30,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def seeds_of(s):
+    """0-9 | 0,2,4 | [0, 2, 4]"""
     if isinstance(s, list):
         return s
-    a, _, b = str(s).partition("-")
-    return list(range(int(a), int(b or a) + 1))
+    out = []
+    for part in str(s).split(","):
+        a, _, b = part.partition("-")
+        out += range(int(a), int(b or a) + 1)
+    return out
 
 
 def python_of(env_name):
@@ -49,6 +54,8 @@ def jobs_of(sw, seeds):
     for seed in seeds_of(seeds if seeds is not None else sw["seeds"]):
         for env_file in sw["envs"]:
             for vname, v in sw["variants"].items():
+                if "envs" in v and Path(env_file).stem not in v["envs"]:
+                    continue
                 run_dir = ROOT / "results" / sw["name"] / Path(env_file).stem / vname / f"s{seed}"
                 args = [f"--config={f}" for f in [env_file, *v.get("files", [])]]
                 args += [f"{k}={yaml.safe_dump(x, default_flow_style=True).strip().removesuffix('...').strip()}"
@@ -99,7 +106,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sweep")
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--seeds", help="override the sweep's seeds, e.g. 0-3")
+    ap.add_argument("--seeds", help="override the sweep's seeds, e.g. 0-3 or 0,2,4")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     sw = yaml.safe_load(open(a.sweep))

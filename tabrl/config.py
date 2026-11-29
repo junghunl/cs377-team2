@@ -1,5 +1,9 @@
 """Configuration: YAML files applied in order, then `key=value` overrides.
 
+The defaults are the final method (PHI-DQN best): TabPFN teacher with warm-start FQI (K = 10 backups per run,
+clipped targets, one TabPFN), a run every 500 env steps on the recent-episode context with half replaced by a uniform
+buffer sample, margin loss (weight 1, margin 0.8), constant gate. Plain DQN = conf/dqn.yaml.
+
 Static sections (env, train, student, teacher) are dataclasses with strict keys. The swappable parts
 (context, label, refit, gate) are `{name: ..., **params}` specs and `paths` is a list of such specs.
 A component spec in a later file REPLACES the earlier one (paths: the whole list). On the command line
@@ -15,14 +19,14 @@ import yaml
 @dataclass
 class EnvCfg:
     id: str = "CartPole-v1"
-    reward: str = "original"  # original | icr_rl (ICR-RL dense training reward, envs.py)
+    reward: str = "icr_rl"  # icr_rl (ICR-RL dense training reward, envs.py) | original
     target_return: float | None = None  # None -> envs.DEFAULT_TARGETS
 
 
 @dataclass
 class TrainCfg:
     total_steps: int = 50_000  # env-interaction budget (evaluation rollouts are not counted)
-    eval_every: int = 500
+    eval_every: int = 500  # 1% of the budget in every env file
     eval_episodes: int = 10
 
 
@@ -45,8 +49,7 @@ class StudentCfg:
 
 @dataclass
 class TeacherCfg:
-    enabled: bool = False  # False = plain DQN
-    version: str = "3.5"  # TabPFN 3.5 (pip tabpfn 9.x) | 2.0.9 (pip tabpfn==2.0.9, its own conda env)
+    enabled: bool = True  # False = plain DQN (conf/dqn.yaml)
     n_estimators: int = 1
     warmup_episodes: int = 3  # random episodes at the start (counted in the budget)
     min_context: int = 32  # no refit below this many context transitions
@@ -67,11 +70,11 @@ class Config:
     train: TrainCfg = field(default_factory=TrainCfg)
     student: StudentCfg = field(default_factory=StudentCfg)
     teacher: TeacherCfg = field(default_factory=TeacherCfg)
-    context: Any = field(default_factory=lambda: {"name": "recent"})
-    label: Any = field(default_factory=lambda: {"name": "fqi"})
-    refit: Any = field(default_factory=lambda: {"name": "transition"})
+    context: Any = field(default_factory=lambda: {"name": "recent", "size": 2000, "quantile": 0.95, "random_frac": 0.5})
+    label: Any = field(default_factory=lambda: {"name": "fqi", "k": 10, "warm_start": True, "clip": True})
+    refit: Any = field(default_factory=lambda: {"name": "transition", "every": 500})
     gate: Any = field(default_factory=lambda: {"name": "constant"})
-    paths: list = field(default_factory=list)
+    paths: list = field(default_factory=lambda: [{"name": "margin", "weight": 1.0, "margin": 0.8}])
 
     def to_dict(self):
         return dataclasses.asdict(self)

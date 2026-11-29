@@ -34,11 +34,6 @@ class DQN:
     def q_values(self, s):
         return self.q(self._t(s).reshape(-1, self.obs_dim)).cpu().numpy()
 
-    @torch.no_grad()
-    def target_value(self, s2):
-        """max_a' Q_target(s', a') (the `dqn` label)."""
-        return self.q_targ(self._t(s2).reshape(-1, self.obs_dim)).max(1).values.cpu().numpy()
-
     def update(self, b, paths=(), g=0.0, tv=None):
         """b: Transitions. tv: None or the teacher's outputs for b (q = Q_T(s, .), mask = 1 where they exist)."""
         s, s2, a = self._t(b.s), self._t(b.s2), self._t(b.a, torch.int64)

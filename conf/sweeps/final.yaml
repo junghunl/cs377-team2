@@ -1,0 +1,17 @@
+# Final experiments v3 (user, 2026-11-27), seeds 0-9, seed-major (every experiment advances one seed at a time).
+#   best = PHI-DQN defaults (tabrl/config.py): constant gate, warm start, K = 10, margin loss, clip, one TabPFN.
+#   1. warm vs cold      : original-reward Acrobot, best vs cold (label.warm_start=false); DQN for reference
+#   2. TabPFN helps DQN  : ICR CartPole / MountainCar / Acrobot, best vs DQN
+#   3. TabPFN error ctrl : ICR envs, {margin, MSE 0.1} x {clip, no clip} (best = margin + clip)
+#   (4. LunarLander adaptive gate and 5. K < 10 / K > 10 come later.)
+# Results: results/final/<env>/<variant>/s<seed>.
+name: final
+seeds: 0-9
+envs: [conf/envs/icr_cartpole.yaml, conf/envs/icr_mountaincar.yaml, conf/envs/icr_acrobot.yaml, conf/envs/acrobot.yaml]
+variants:
+  best:          {files: []}
+  dqn:           {files: [conf/dqn.yaml]}
+  margin_noclip: {envs: [icr_cartpole, icr_mountaincar, icr_acrobot], set: {label.clip: false}}
+  mse_clip:      {envs: [icr_cartpole, icr_mountaincar, icr_acrobot], set: {paths: [{name: mse, weight: 0.1}]}}
+  mse_noclip:    {envs: [icr_cartpole, icr_mountaincar, icr_acrobot], set: {paths: [{name: mse, weight: 0.1}], label.clip: false}}
+  cold:          {envs: [acrobot], set: {label.warm_start: false}}

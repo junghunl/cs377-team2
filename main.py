@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Run one experiment.
 
-  python main.py -c conf/envs/icr_cartpole.yaml -c conf/best.yaml --run-dir results/test seed=0
-  python main.py -c conf/envs/icr_cartpole.yaml --run-dir results/dqn                     # plain DQN
-  python main.py -c conf/envs/lunarlander.yaml -c conf/best.yaml --run-dir results/x gate.name=adaptive
-  (teacher.version=2.0.9 must run with the Python of the tabpfn==2.0.9 environment)
+  python main.py -c conf/envs/icr_cartpole.yaml --run-dir results/test seed=0          # PHI-DQN (the default)
+  python main.py -c conf/envs/icr_cartpole.yaml -c conf/dqn.yaml --run-dir results/dqn  # plain DQN
+  python main.py -c conf/envs/acrobot.yaml --run-dir results/cold label.warm_start=false
+  python main.py -c conf/envs/icr_mountaincar.yaml --run-dir results/mse paths=[{name: mse, weight: 0.1}] label.clip=false
 """
 import argparse
 import json
@@ -20,7 +20,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-c", "--config", action="append", default=[], help="YAML file(s), applied in order")
     ap.add_argument("--run-dir", required=True)
-    ap.add_argument("overrides", nargs="*", help="key=value, e.g. label.double=false paths=[]")
+    ap.add_argument("overrides", nargs="*", help="key=value, e.g. label.clip=false label.k=5")
     a = ap.parse_args()
     print(json.dumps(Trainer(load_config(a.config, a.overrides), a.run_dir).run(), indent=2))
 

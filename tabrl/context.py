@@ -43,28 +43,8 @@ class Recent:
         return len(self.data)
 
 
-class Random:
-    """TabQL style: a fresh uniform sample of `size` transitions of the replay buffer at every refit."""
-
-    def __init__(self, size=2000, seed=0):
-        self.size = size
-        self.rng = np.random.default_rng(seed + 1)
-
-    def on_episode_end(self, traj, ret, warmup):
-        return len(traj)
-
-    def get(self, buf):
-        return buf.take(self.rng.choice(buf.size, min(self.size, buf.size), replace=False))
-
-    def reference_size(self):
-        return self.size
-
-
-CONTEXTS = {"recent": Recent, "random": Random}
-
-
 class TransitionRefit:
-    """Every `every` env steps once the buffer holds learning_starts transitions (TabQL)."""
+    """A teacher run every `every` env steps once the buffer holds learning_starts transitions."""
 
     def __init__(self, every=500):
         self.every = every
@@ -72,22 +52,6 @@ class TransitionRefit:
     def at_step(self, st):
         return st.buffer_size >= st.learning_starts and st.steps_since_refit >= self.every
 
-    def at_episode_end(self, st):
-        return False
 
-
-class EpisodeRefit:
-    """At the end of an episode once `frac` of the context is new (ICR-RL); the first fit at the end of the
-    last warm-up episode."""
-
-    def __init__(self, frac=0.25):
-        self.frac = frac
-
-    def at_step(self, st):
-        return False
-
-    def at_episode_end(self, st):
-        return st.warmup_done and (not st.ready or st.new_since_refit >= self.frac * st.reference_size)
-
-
-REFITS = {"transition": TransitionRefit, "episode": EpisodeRefit}
+CONTEXTS = {"recent": Recent}
+REFITS = {"transition": TransitionRefit}

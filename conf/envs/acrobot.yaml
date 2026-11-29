@@ -1,0 +1,6 @@
+# Acrobot with the ORIGINAL reward (-1 per step until the tip swings up), otherwise as icr_acrobot.yaml; 10k steps.
+# Horizon test: with a constant reward an 11-step cold-started teacher cannot rank the actions away from the goal.
+env: {id: Acrobot-v1, reward: original}
+train: {total_steps: 10000, eval_every: 100}
+student: {hidden: [64, 64], lr: 0.0005, batch_size: 64, buffer_size: 50000, learning_starts: 100,
+          target_update: 500, eps_start: 0.95, eps_end: 0.1, eps_decay_steps: 1000}

@@ -1,0 +1,3 @@
+# Plain DQN baseline: no teacher, no teacher loss.
+teacher: {enabled: false}
+paths: []
