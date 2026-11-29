@@ -15,6 +15,7 @@ episodes (CartPole, 2,500 steps, seed 1).
 | `conf/envs/icr_mountaincar.yaml` | MountainCar-v0, ICR-RL shaped reward | 50k | 500 |
 | `conf/envs/icr_acrobot.yaml` | Acrobot-v1, ICR-RL shaped reward | 10k | 100 |
 | `conf/envs/acrobot.yaml` | Acrobot-v1, original reward | 10k | 100 |
+| `conf/envs/lunarlander.yaml` | LunarLander-v3, original reward, rl-zoo DQN (experiment 4, adaptive gate) | 100k | 1,000 |
 
 Evaluation every 1% of the budget (10 greedy episodes, original reward); epsilon 0.95 -> 0.1 over 10% of the budget.
 
