@@ -6,8 +6,8 @@ figure_data.json holds the plotted values, computed from the v3 runs (results/fi
   fig2/fig3c : evaluation return, mean over seeds of each seed's mean within every 5% of the budget
   fig3r      : teacher Q(s0) / discounted return of its greedy policy, median over seeds after each teacher run
   fig4       : largest Bellman target of any teacher run (before clipping) per seed, with that seed's AUC
-Sized for a 5.5-inch text width (NeurIPS). Times-style serif font (Times New Roman if installed, else STIX, which
-ships with matplotlib), embedded as TrueType so the PDF text stays editable.
+Sized for a 5.5-inch text width (NeurIPS). Times New Roman for text and math (Ubuntu: apt install ttf-mscorefonts-installer), embedded as TrueType so the
+PDF text stays editable.
 """
 import json
 from pathlib import Path
@@ -23,7 +23,8 @@ OUT = HERE.parent
 D = json.loads((HERE / "figure_data.json").read_text())
 
 plt.rcParams.update({
-    "font.family": "serif", "font.serif": ["Times New Roman", "Times", "STIXGeneral"], "mathtext.fontset": "stix",
+    "font.family": "serif", "font.serif": ["Times New Roman", "Times", "STIXGeneral"], "mathtext.fontset": "custom",
+    "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic", "mathtext.bf": "Times New Roman:bold",
     "font.size": 9, "axes.titlesize": 9.5, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8,
     "legend.fontsize": 8.5, "axes.linewidth": 0.6,
     "xtick.major.width": 0.6, "ytick.major.width": 0.6, "axes.spines.top": False, "axes.spines.right": False,
@@ -54,7 +55,7 @@ a.set(xlim=(0, 102), ylim=(-510, -100), xlabel="% of budget (10k steps)", ylabel
       title="Student evaluation return")
 a.set_xticks([0, 25, 50, 75, 100])
 n = np.arange(1, 21)
-b.plot(n, 1 - 0.99 ** (10 * n + 1), color=REF, lw=1.0, ls=(0, (4, 3)), label=r"$n{\cdot}K$-step bound $1-\gamma^{10n+1}$")
+b.plot(n, 1 - 0.99 ** (10 * n + 1), color=REF, lw=1.0, ls=(0, (4, 3)), label=r"$n$·$K$-step bound 1 − $\gamma^{10n+1}$")
 for m, c in [("C", ORANGE), ("W", BLUE)]:
     rs = [r for r in D["fig3r"] if r["m"] == m]
     b.plot([r["n"] for r in rs], [r["r"] for r in rs], color=c, lw=1.6 if m == "W" else 1.5, marker="o", ms=2.2)
