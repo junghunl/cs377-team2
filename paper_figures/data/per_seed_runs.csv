@@ -269,3 +269,33 @@ acrobot,Acrobot-v1 (original reward),cold,"PHI-DQN, cold start",6,10000,-443.203
 acrobot,Acrobot-v1 (original reward),cold,"PHI-DQN, cold start",7,10000,-475.59,-441.325,-404.4,-100.0,,0.961
 acrobot,Acrobot-v1 (original reward),cold,"PHI-DQN, cold start",8,10000,-490.68,-453.4,-380.8,-100.0,,0.949
 acrobot,Acrobot-v1 (original reward),cold,"PHI-DQN, cold start",9,10000,-495.481,-500.0,-500.0,-100.0,,0.738
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,0,10000,-500.0,-500.0,-500.0,-100.0,,0.12
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,1,10000,-500.0,-500.0,-500.0,-100.0,,0.155
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,2,10000,-495.584,-495.4,-495.4,-100.0,,0.162
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,3,10000,-474.656,-473.6,-473.6,-100.0,,0.167
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,4,10000,-488.864,-488.4,-488.4,-100.0,,0.167
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,5,10000,-476.864,-475.9,-475.9,-100.0,,0.167
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,6,10000,-500.0,-500.0,-500.0,-100.0,,0.168
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,7,10000,-500.0,-500.0,-500.0,-100.0,,0.166
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,8,10000,-350.883,-136.3,-136.3,-100.0,,0.186
+acrobot,Acrobot-v1 (original reward),icr_rl,ICR-RL,9,10000,-500.0,-500.0,-500.0,-100.0,,0.168
+acrobot,Acrobot-v1 (original reward),ppo,PPO,0,10000,-500.0,-500.0,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),ppo,PPO,1,10000,-495.326,-476.63,-475.4,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),ppo,PPO,2,10000,-442.958,-395.69,-390.2,-100.0,,0.01
+acrobot,Acrobot-v1 (original reward),ppo,PPO,3,10000,-389.191,-153.625,-146.9,-100.0,,0.01
+acrobot,Acrobot-v1 (original reward),ppo,PPO,4,10000,-464.76,-491.19,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),ppo,PPO,5,10000,-492.2,-500.0,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),ppo,PPO,6,10000,-214.253,-99.945,-99.7,-100.0,8200,0.006
+acrobot,Acrobot-v1 (original reward),ppo,PPO,7,10000,-345.848,-166.725,-156.6,-100.0,,0.009
+acrobot,Acrobot-v1 (original reward),ppo,PPO,8,10000,-330.684,-126.535,-125.4,-100.0,,0.008
+acrobot,Acrobot-v1 (original reward),ppo,PPO,9,10000,-460.252,-301.26,-290.8,-100.0,,0.01
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,0,10000,-457.503,-500.0,-500.0,-100.0,,0.01
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,1,10000,-495.996,-486.68,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,2,10000,-490.955,-500.0,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,3,10000,-500.0,-500.0,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,4,10000,-305.917,-338.33,-192.6,-100.0,,0.008
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,5,10000,-463.931,-377.945,-343.9,-100.0,,0.01
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,6,10000,-203.098,-257.39,-155.4,-100.0,,0.006
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,7,10000,-440.897,-401.57,-367.9,-100.0,,0.01
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,8,10000,-500.0,-500.0,-500.0,-100.0,,0.011
+acrobot,Acrobot-v1 (original reward),trpo,TRPO,9,10000,-382.16,-260.535,-400.6,-100.0,,0.009
