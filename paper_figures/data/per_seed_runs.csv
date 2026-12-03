@@ -299,3 +299,33 @@ acrobot,Acrobot-v1 (original reward),trpo,TRPO,6,10000,-203.098,-257.39,-155.4,-
 acrobot,Acrobot-v1 (original reward),trpo,TRPO,7,10000,-440.897,-401.57,-367.9,-100.0,,0.01
 acrobot,Acrobot-v1 (original reward),trpo,TRPO,8,10000,-500.0,-500.0,-500.0,-100.0,,0.011
 acrobot,Acrobot-v1 (original reward),trpo,TRPO,9,10000,-382.16,-260.535,-400.6,-100.0,,0.009
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),0,50000,483.265,500.0,500.0,475.0,5000,1.555
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),1,50000,482.075,500.0,500.0,475.0,3500,1.54
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),2,50000,482.316,500.0,500.0,475.0,4500,1.542
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),3,50000,482.538,500.0,500.0,475.0,5500,1.533
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),4,50000,486.214,500.0,500.0,475.0,4000,1.533
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),5,50000,479.773,500.0,500.0,475.0,5000,1.531
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),6,50000,485.665,500.0,500.0,475.0,4500,1.537
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),7,50000,480.247,500.0,500.0,475.0,4500,1.552
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),8,50000,480.303,500.0,500.0,475.0,4000,1.564
+icr_cartpole,CartPole-v1 (ICR-RL shaped reward),adaptive,PHI-DQN (adaptive),9,50000,479.912,500.0,500.0,475.0,5500,1.415
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),0,10000,-351.068,-383.155,-500.0,-100.0,4100,0.734
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),1,10000,-353.195,-347.375,-181.4,-100.0,5600,0.882
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),2,10000,-500.0,-500.0,-500.0,-100.0,,1.163
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),3,10000,-197.158,-119.55,-114.4,-100.0,2600,0.619
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),4,10000,-479.274,-396.61,-82.9,-100.0,9600,1.058
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),5,10000,-290.802,-87.0,-78.1,-100.0,5900,0.797
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),6,10000,-315.558,-98.945,-116.2,-100.0,5300,0.839
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),7,10000,-487.325,-500.0,-500.0,-100.0,,1.152
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),8,10000,-228.062,-109.15,-111.4,-100.0,3100,0.599
+acrobot,Acrobot-v1 (original reward),adaptive,PHI-DQN (adaptive),9,10000,-379.715,-334.96,-121.2,-100.0,2800,0.361
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),0,100000,43.1761,169.5964,61.5904,200.0,63000,1.236
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),1,100000,9.0736,117.8665,151.2479,200.0,63000,0.568
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),2,100000,56.9012,179.1698,199.0354,200.0,45000,0.543
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),3,100000,59.7749,162.6101,154.8495,200.0,44000,0.536
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),4,100000,-12.0135,70.2807,96.4368,200.0,,0.578
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),5,100000,7.0695,168.5314,163.5705,200.0,49000,0.569
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),6,100000,63.3895,168.6898,36.0847,200.0,39000,0.61
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),7,100000,35.7468,104.8943,134.6814,200.0,40000,1.043
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),8,100000,104.264,211.61,240.6716,200.0,46000,0.821
+lunarlander,LunarLander-v3 (original reward),adaptive,PHI-DQN (adaptive),9,100000,83.5106,220.4077,225.9249,200.0,51000,1.51
