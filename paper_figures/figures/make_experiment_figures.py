@@ -170,7 +170,7 @@ def peak_targets(data):
 
 
 def auc_table(scores, envs, methods, output, transfer=False, show_rewards=True):
-    lines = [r"\setlength{\tabcolsep}{3pt}", r"\small",
+    lines = [r"\setlength{\tabcolsep}{2pt}", r"\small",
              r"\begin{tabular}{l" + "c" * len(envs) + "}", r"\toprule",
              " & ".join(["Method"] + [ENVS[env][0] for env in envs]) + r" \\"]
     if show_rewards:

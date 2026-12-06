@@ -1,16 +1,16 @@
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \small
 \begin{tabular}{lccccc}
 \toprule
 Method & CartPole & MountainCar & Acrobot & Acrobot & LunarLander \\
  & shaped & shaped & shaped & original & original \\
 \midrule
-PHI-DQN & $482.2\pm2.8$ & $-120.5\pm2.3$ & $-118.1\pm11.5$ & $-314.2\pm100.3$ & --- \\
+PHI-DQN & $482.2\pm2.8$ & $-120.5\pm2.3$ & $-118.1\pm11.5$ & $-314.2\pm100.3$ & $-28.8\pm43.6$ \\
 PHI-DQN (adaptive) & $482.2\pm2.3$ & --- & --- & $-358.2\pm106.0$ & $45.1\pm36.2$ \\
-DQN & $381.5\pm17.5$ & $-172.6\pm7.9$ & $-175.5\pm13.7$ & $-422.2\pm39.3$ & --- \\
-ICR-RL & $442.3\pm153.8$ & $-113.8\pm6.9$ & $-120.1\pm16.3$ & $-478.7\pm46.0$ & --- \\
-PPO & $414.5\pm13.0$ & $-200.0\pm0.0$ & $-314.1\pm129.5$ & $-413.5\pm93.0$ & --- \\
-TRPO & $322.9\pm63.0$ & $-195.5\pm4.2$ & $-435.9\pm91.0$ & $-424.0\pm99.3$ & --- \\
+DQN & $381.5\pm17.5$ & $-172.6\pm7.9$ & $-175.5\pm13.7$ & $-422.2\pm39.3$ & $63.4\pm36.6$ \\
+ICR-RL & $442.3\pm153.8$ & $-113.8\pm6.9$ & $-120.1\pm16.3$ & $-478.7\pm46.0$ & $-549.3\pm157.9$ \\
+PPO & $414.5\pm13.0$ & $-200.0\pm0.0$ & $-314.1\pm129.5$ & $-413.5\pm93.0$ & $-627.1\pm247.2$ \\
+TRPO & $322.9\pm63.0$ & $-195.5\pm4.2$ & $-435.9\pm91.0$ & $-424.0\pm99.3$ & $-185.8\pm62.2$ \\
 PHI-DQN (cold start) & --- & --- & --- & $-483.4\pm19.8$ & --- \\
 \bottomrule
 \end{tabular}
