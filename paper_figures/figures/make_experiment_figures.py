@@ -31,7 +31,6 @@ METHODS = {
     "icr_rl": ("ICR-RL", "#208851", "--"),
     "ppo": ("PPO", "#8056ba", ":"),
     "trpo": ("TRPO", "#8a622e", "-."),
-    "cold": ("PHI-DQN (cold start)", "#aa4c35", "--"),
     "margin_noclip": ("Margin", "#3a7eb9", "--"),
     "mse_clip": ("MSE + clip", "#e46e32", "-"),
     "mse_noclip": ("MSE", "#a84223", "--"),
@@ -107,17 +106,27 @@ def learning_curves(data, envs, methods, output, transfer=False, show_rewards=Tr
 
 def teacher_horizon(data):
     fig, ax = plt.subplots(figsize=(4.5, 1.9), layout="constrained")
-    for method, label in (("best", "Warm start"), ("cold", "Cold start")):
-        runs = [row for row in data if row["method_id"] == method]
-        if method == "best":
-            ax.plot([int(r["teacher_run"]) for r in runs],
-                    [float(r["bound_1_minus_gamma_pow_10n_plus_1"]) for r in runs],
-                    color="#686968", ls="--", label=r"Reference $1-\gamma^{10n+1}$")
-        ax.plot([int(r["teacher_run"]) for r in runs],
-                [float(r["median_ratio_q_s0_over_disc_return"]) for r in runs],
-                color=METHODS[method][1], marker="o", ms=2.5, label=label)
-    ax.set(xlabel="Teacher run", ylabel="Value / discounted return", ylim=(0, 1.02))
-    ax.set_xticks([1, 5, 10, 15, 20])
+    warm = [row for row in data if row["method_id"] == "best"]
+    ax.plot([int(row["step"]) for row in warm],
+            [float(row["bound_1_minus_gamma_pow_10n_plus_1"]) for row in warm],
+            color="#686968", ls="--", label=r"Warm-start reference $1-\gamma^{10n+1}$")
+
+    series = [
+        ("best", "Warm start", "-", "o", None),
+        ("icr_rl", "ICR-RL", ":", "s", None),
+    ]
+    for method, label, linestyle, marker, markevery in series:
+        runs = sorted((row for row in data if row["method_id"] == method),
+                      key=lambda row: int(row["step"]))
+        ax.plot([int(row["step"]) for row in runs],
+                [float(row["median_ratio_q_s0_over_disc_return"]) for row in runs],
+                color=METHODS[method][1], ls=linestyle, marker=marker, ms=3.5,
+                markerfacecolor="white" if method == "icr_rl" else METHODS[method][1],
+                markevery=markevery, label=label)
+    ax.set(xlabel="Training environment steps", ylabel="Value / discounted return",
+           xlim=(0, 10200), ylim=(0, 1.02))
+    ax.set_xticks([0, 2000, 4000, 6000, 8000, 10000])
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: "0" if x == 0 else f"{x / 1000:g}k"))
     ax.legend(frameon=False, loc="upper left")
     save(fig, "teacher_horizon")
 
@@ -205,12 +214,12 @@ def main():
         key = row["env_id"], row["method_id"]
         scores[key][int(row["seed"])] = float(row["auc"])
     learning_curves(curves, MAIN, BASELINES, "main_learning_curves", show_rewards=False)
-    learning_curves(curves, ALL, BASELINES + ("cold",), "full_learning_curves")
+    learning_curves(curves, ALL, BASELINES, "full_learning_curves")
     learning_curves(curves, ALL, TRANSFER, "full_transfer_curves", transfer=True)
     teacher_horizon(list(rows(directory, "fig2_right_teacher_value_ratio.csv")))
     peak_targets(rows(directory, "per_seed_teacher_runs.csv"))
     auc_table(scores, MAIN, BASELINES, "main_auc", show_rewards=False)
-    auc_table(scores, ALL, BASELINES + ("cold",), "full_auc")
+    auc_table(scores, ALL, BASELINES, "full_auc")
     auc_table(scores, MAIN, TRANSFER, "main_transfer_auc", transfer=True, show_rewards=False)
     auc_table(scores, ALL, TRANSFER, "full_transfer_auc", transfer=True)
 
